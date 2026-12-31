@@ -24,12 +24,18 @@ EXIT_FAILED = 1
 
 
 def cmd_update() -> int:
-    """Check PyPI for a newer release and upgrade eligible installations.
+    """Refuse PyPI self-updates on this source fork.
 
     Returns:
         Success if current, if a source installation receives update instructions, or after a
         successful upgrade. Failure if the check, comparison, or upgrade fails.
     """
+    console.print(
+        "[red]vibe-trading update from PyPI is disabled on this fork.[/red]\n"
+        "Build and reinstall from this source checkout and its lockfile."
+    )
+    return EXIT_FAILED
+
     try:
         latest = fetch_latest_version()
     except (requests.RequestException, KeyError, ValueError) as exc:

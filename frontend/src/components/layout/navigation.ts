@@ -1,4 +1,4 @@
-import { FlaskConical, Activity, CalendarClock, FolderKanban, Newspaper, Layers, Settings, WalletCards } from "lucide-react";
+import { FlaskConical, Activity, CalendarClock, FolderKanban, Newspaper, Layers, Settings, WalletCards, Monitor } from "lucide-react";
 import { CorrelationIcon, DeskIcon, PaperIcon, PayoffIcon, ReportIcon, ResearchChat } from "./ResearchIcons";
 
 export const NAVIGATION_ITEMS = [
@@ -7,6 +7,7 @@ export const NAVIGATION_ITEMS = [
   { id: "projects", to: "/projects", icon: FolderKanban },
   { id: "news", to: "/news", icon: Newspaper },
   { id: "reports", to: "/reports", icon: ReportIcon },
+  { id: "paperDesk", to: "/paper-desk", icon: Monitor },
   { id: "paperTrading", to: "/paper-trading", icon: PaperIcon },
   { id: "portfolio", to: "/portfolio", icon: WalletCards },
   { id: "alphaZoo", to: "/alpha-zoo", icon: Layers },

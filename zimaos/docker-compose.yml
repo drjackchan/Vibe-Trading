@@ -51,7 +51,7 @@ services:
       vibe-trading-init:
         condition: service_completed_successfully
     ports:
-      - "8899:8899"
+      - "127.0.0.1:8899:8899"
     environment:
       # REQUIRED: the port is published on the LAN, and the API refuses
       # non-loopback clients without a key. Use a long random value

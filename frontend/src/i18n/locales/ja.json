@@ -845,7 +845,8 @@
       "paperTrading": "仮想資金で日次取引を検証します。証券会社へ注文は送りません。",
       "projects": "仮説・戦略・ファクター・ノートを、その根拠となる実行結果と一緒に保管します。",
       "news": "市場ニュースを新着順に表示します。",
-      "researchLab": "取引コスト、固定パラメータによるサンプル外成績、ファクター定義と保存済み証拠を検証します。"
+      "researchLab": "取引コスト、固定パラメータによるサンプル外成績、ファクター定義と保存済み証拠を検証します。",
+      "paperDesk": "Watch three local paper accounts, bot panels, and public prices. No broker orders are sent."
     },
     "instructions": {
       "reports": "まずアシスタントに戦略のバックテストを依頼し、ここで結果を開きます。会話で作成した PDF などは元の会話からダウンロードします。",
@@ -859,7 +860,8 @@
       "paperTrading": "有効にすると毎日取引終了の約30分後に精算し、異常時のみAIが診断します。",
       "projects": "プロジェクトを作成するか、リサーチアシスタントが保存時に作成するのに任せます。プロジェクトを開くと、アイデアやノートの追加、ノートのリビジョン比較とエクスポートができます。会話の上のバーからチャットにプロジェクトを紐づけられます。",
       "news": "見出しを選択して要約を読み、原文へのリンクから配信元の記事を開けます。",
-      "researchLab": "取引コスト、固定パラメータによるサンプル外成績、ファクター定義と保存済み証拠を検証します。"
+      "researchLab": "取引コスト、固定パラメータによるサンプル外成績、ファクター定義と保存済み証拠を検証します。",
+      "paperDesk": "Open Overview, Trades, Ideas, or Risk. Use Pause to freeze the desk. Paper and real stay separately labeled."
     }
   },
   "layout": {
@@ -898,7 +900,8 @@
     "paperTrading": "模擬取引",
     "projects": "リサーチプロジェクト",
     "news": "市場ニュース",
-    "researchLab": "リサーチラボ"
+    "researchLab": "リサーチラボ",
+    "paperDesk": "ペーパーデスク"
   },
   "projects": {
     "researchDraft": "{{question}}\n一次資料を確認し、簡潔に回答してください。結論、根拠、未確認事項を現在のプロジェクトのノートに保存してください。",
@@ -5069,7 +5072,7 @@
     "paperPin": "シミュレーション口座の版",
     "accountScope": "再生種別",
     "volumeCap": "出来高参加上限",
-    "oneTime": "一括調整",
+    "oneTime": "一回の調査",
     "inStages": "分割調整",
     "payState": "予定",
     "tradeAction": "売買区分",
@@ -5502,7 +5505,6 @@
     "fields": "列名",
     "researchQuestion": "調査する内容",
     "eitherWay": "上下どちらでも",
-    "oneTime": "一回の調査",
     "localSource": "ローカル調査と保有銘柄",
     "watchSetup": "確認済みルールで保有銘柄を追跡",
     "auditResults": "判断への履歴の影響",

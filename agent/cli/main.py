@@ -1013,6 +1013,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     """
     raw_argv = list(sys.argv[1:] if argv is None else argv)
 
+    try:
+        from src.orjson_isolate import isolate_orjson
+
+        isolate_orjson()
+    except Exception:  # pragma: no cover — isolation must not block CLI startup
+        logging.getLogger(__name__).warning("orjson isolation failed", exc_info=True)
+
     # Migrate pre-#904 state without blocking CLI startup on failure.
     try:
         from src.config import migrate as _migrate

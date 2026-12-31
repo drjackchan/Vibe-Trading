@@ -851,7 +851,8 @@
       "runtime": "Check broker connections and trading runtime status.",
       "settings": "Configure models, data sources, and broker connections.",
       "paperTrading": "Test daily trades with simulated funds. No broker orders are sent.",
-      "researchLab": "Test trading costs, frozen out-of-sample parameters, factor definitions and saved research evidence."
+      "researchLab": "Test trading costs, frozen out-of-sample parameters, factor definitions and saved research evidence.",
+      "paperDesk": "Watch three local paper accounts, bot panels, and public prices. No broker orders are sent."
     },
     "instructions": {
       "reports": "Ask the research assistant to backtest a strategy first, then open its results here. Download PDFs and other chat-generated documents from the original conversation.",
@@ -865,7 +866,8 @@
       "runtime": "Configure a broker connection in Settings or Portfolio first. Available trading actions depend on that broker's capabilities and your authorization.",
       "settings": "Configure a model to start. Add data sources or broker connections as your task needs them; public-market research does not require a broker account.",
       "paperTrading": "When enabled, daily settlement runs about 30 minutes after close. Only exceptions trigger AI diagnosis.",
-      "researchLab": "Test trading costs, frozen out-of-sample parameters, factor definitions and saved research evidence."
+      "researchLab": "Test trading costs, frozen out-of-sample parameters, factor definitions and saved research evidence.",
+      "paperDesk": "Open Overview, Trades, Ideas, or Risk. Use Pause to freeze the desk. Paper and real stay separately labeled."
     }
   },
   "layout": {
@@ -904,7 +906,8 @@
     "about": "About",
     "sessionsLoadFailed": "Cannot load conversations.",
     "paperTrading": "Paper trading",
-    "researchLab": "Research Lab"
+    "researchLab": "Research Lab",
+    "paperDesk": "Paper desk"
   },
   "projects": {
     "researchDraft": "{{question}}\nCheck the original sources. Give a short answer and save the findings, sources and uncertainties as a note in the current project.",
@@ -5069,7 +5072,7 @@
     "paperPin": "Simulation account revision",
     "accountScope": "Replay type",
     "volumeCap": "Volume participation limit",
-    "oneTime": "One trade",
+    "oneTime": "One-time research",
     "inStages": "In stages",
     "payState": "Planned",
     "tradeAction": "Trade action",
@@ -5502,7 +5505,6 @@
     "fields": "Column mapping",
     "researchQuestion": "Research question",
     "eitherWay": "Absolute change at least",
-    "oneTime": "One-time research",
     "localSource": "Local research and holdings",
     "watchSetup": "Track holdings using the confirmed rule",
     "auditResults": "How history affected decisions",

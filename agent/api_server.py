@@ -176,6 +176,11 @@ async def _run_startup_preflight() -> None:
 
     automation.start()
     _start_scheduled_research_executor()
+    from src.orjson_isolate import isolate_orjson
+    from src.paper_desk.engine import start_desk
+
+    isolate_orjson()
+    start_desk()
     from src.config.accessor import get_env_config
 
     if get_env_config().agent_tuning.vibe_trading_channels_auto_start:
@@ -205,6 +210,9 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
                 await _stop_scheduled_research_on_shutdown()
             finally:
                 await automation.stop()
+                from src.paper_desk.engine import stop_desk
+
+                stop_desk()
         # Reap background work this host owns before its runtime disappears.
         # Read the existing service rather than _get_session_service(): a
         # shutdown must not create the very object it is trying to release.
@@ -242,6 +250,9 @@ def _register_analysis_routes(app: FastAPI) -> None:
 
     from src.api.paper_trade_routes import register_paper_trade_routes
     register_paper_trade_routes(app)
+
+    from src.api.paper_desk_routes import register_paper_desk_routes
+    register_paper_desk_routes(app)
 
     # --- Alpha Zoo ---
     from src.api.alpha_routes import register_alpha_routes
