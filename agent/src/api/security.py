@@ -453,6 +453,22 @@ SHARED_KEY_SUBJECT = "shared-key-holder"
 LOOPBACK_SUBJECT = "loopback-operator"
 
 
+def _desk_session_principal(request: Request) -> Principal | None:
+    """Accept a signed-in trading-desk session for API access.
+
+    The desk login gate already requires this cookie. Vibe-Trading's own
+    API_AUTH_KEY check otherwise returns 403 to a non-local client when no API
+    key is set, which blocks conversation loading after desk login.
+    """
+    from src.paper_desk.login import COOKIE_NAME, login_required, session_valid
+
+    if not login_required():
+        return None
+    if not session_valid(request.cookies.get(COOKIE_NAME)):
+        return None
+    return Principal(subject="trading-desk-session", auth_method=AuthMethod.FEDERATED_IDENTITY)
+
+
 def _validate_api_auth(
     *,
     request: Request,
@@ -481,6 +497,10 @@ def _validate_api_auth(
     """
     if request.method.upper() not in _SAFE_BROWSER_METHODS:
         _reject_cross_site_browser_request(request)
+
+    desk_session = _desk_session_principal(request)
+    if desk_session is not None:
+        return desk_session
 
     api_key = _configured_api_key()
     if api_key:
@@ -593,6 +613,9 @@ async def require_event_stream_auth(
     if request.method.upper() not in _SAFE_BROWSER_METHODS:
         _reject_cross_site_browser_request(request)
 
+    if _desk_session_principal(request) is not None:
+        return
+
     api_key = _configured_api_key()
     if api_key:
         token = cred.credentials if (cred and cred.credentials) else ""
@@ -615,6 +638,8 @@ async def require_local_or_auth(
     cred: Optional[HTTPAuthorizationCredentials] = Security(_security),
 ) -> None:
     """Protect settings access when dev-mode auth is disabled."""
+    if _desk_session_principal(request) is not None:
+        return
     if _configured_api_key():
         await require_auth(request, cred)
         return
@@ -632,6 +657,9 @@ async def require_settings_write_auth(
     """Require explicit authorization before changing credential-routing settings."""
     if request.method.upper() not in _SAFE_BROWSER_METHODS:
         _reject_cross_site_browser_request(request)
+
+    if _desk_session_principal(request) is not None:
+        return
 
     api_key = _configured_api_key()
     if api_key:

@@ -2,13 +2,7 @@
 
 Open the desk at `/paper-desk` after building this source tree and starting the API. Every page and every API route, including pause and resume, requires a login. Localhost is not trusted once the server is running.
 
-Set the password in the environment. Do not commit it:
-
-```bash
-export PAPER_DESK_PASSWORD='choose-a-long-password'
-```
-
-`API_AUTH_KEY` is used only when `PAPER_DESK_PASSWORD` is unset. Password login stays available. Google sign-in uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the environment. Do not commit those values. Only `jackccy@gmail.com` can sign in with Google. After a successful login, the server sets an HttpOnly session cookie. A request without that session, or without `Authorization: Bearer` and the password, is refused.
+Google sign-in is the only way in. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the environment. Do not commit those values. Only the verified Google account `jackccy@gmail.com` can sign in. After a successful login, the server sets an HttpOnly session cookie. That session can load conversations and use the chat. A request without the session is refused.
 
 Times on the desk are Hong Kong time, labeled HKT. Bot panels show the current step while a cycle runs. Pause freezes the cycle.
 
