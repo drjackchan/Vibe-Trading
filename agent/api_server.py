@@ -310,6 +310,11 @@ app.add_middleware(
 app.middleware("http")(_reject_untrusted_loopback_host)
 app.middleware("http")(_spa_html_deep_link_fallback)
 app.middleware("http")(_apply_security_headers)
+from src.paper_desk.login import login_gate, register_login_routes  # noqa: E402
+
+register_login_routes(app)
+# Added last so this gate runs before the other middleware and every route.
+app.middleware("http")(login_gate)
 
 
 # Route registration + re-exports

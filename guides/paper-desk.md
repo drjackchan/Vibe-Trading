@@ -1,6 +1,14 @@
 # Paper trading desk
 
-Open the local desk at `http://127.0.0.1:8899/paper-desk` after building this source tree and starting the API on localhost. The server stays on localhost. A private hosted preview is not available from this source tree: the desk is a Python process with a local paper ledger, and the control API trusts loopback clients when no API key is set.
+Open the desk at `/paper-desk` after building this source tree and starting the API. Every page and every API route, including pause and resume, requires a login. Localhost is not trusted once the server is running.
+
+Set the password in the environment. Do not commit it:
+
+```bash
+export PAPER_DESK_PASSWORD='choose-a-long-password'
+```
+
+`API_AUTH_KEY` is used only when `PAPER_DESK_PASSWORD` is unset. If neither is set, login stays closed and no request is admitted. After a correct password, the server sets an HttpOnly session cookie. A request without that session, or without `Authorization: Bearer` and the same password, is refused.
 
 Times on the desk are Hong Kong time, labeled HKT. Bot panels show the current step while a cycle runs. Pause freezes the cycle.
 

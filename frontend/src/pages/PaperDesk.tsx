@@ -61,13 +61,21 @@ function formatHkt(value: string | undefined) {
 }
 
 async function loadDesk(): Promise<Desk> {
-  const response = await fetch("/api/paper-desk", { headers: await authHeaders() });
+  const response = await fetch("/api/paper-desk", { headers: await authHeaders(), credentials: "same-origin" });
+  if (response.status === 401) {
+    window.location.assign("/login");
+    throw new Error("Login required");
+  }
   if (!response.ok) throw new Error("Paper desk is unavailable");
   return response.json();
 }
 
 async function postDesk(path: string): Promise<Desk> {
-  const response = await fetch(path, { method: "POST", headers: await authHeaders() });
+  const response = await fetch(path, { method: "POST", headers: await authHeaders(), credentials: "same-origin" });
+  if (response.status === 401) {
+    window.location.assign("/login");
+    throw new Error("Login required");
+  }
   if (!response.ok) throw new Error("Could not update the desk");
   return response.json();
 }
