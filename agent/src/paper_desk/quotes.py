@@ -151,13 +151,19 @@ def fetch_polymarket_quote() -> dict[str, Any]:
         if mid is None:
             raise ValueError("CLOB book has no usable price")
         question = str(chosen.get("question") or chosen.get("slug") or "Polymarket contract")
+        previous = None
+        if last is not None:
+            last_px = float(last)
+            # A stale last trade far from the current book is not a usable prior print.
+            if mid > 0 and abs(last_px - float(mid)) / float(mid) <= 0.25:
+                previous = last_px
         return {
             "symbol": question[:80],
             "token_id": token_id,
             "price": float(mid),
             "bid": bid,
             "ask": ask,
-            "previous": float(mid),
+            "previous": previous,
             "currency": "USD",
             "source": "Polymarket Gamma and CLOB public APIs",
             "as_of": _now(),

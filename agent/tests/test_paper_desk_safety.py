@@ -7,7 +7,7 @@ from src.paper_only import (
 )
 from src.trading.profiles import profile_by_id, save_selected_profile_id
 from src.trading.service import place_order
-from src.paper_desk.engine import _decorate, run_cycle
+from src.paper_desk.engine import _decorate, format_hkt, run_cycle
 from src.paper_desk.store import empty_state
 from src.orjson_isolate import isolate_orjson
 
@@ -58,11 +58,21 @@ def test_paper_desk_cycle_uses_supplied_quotes(tmp_path, monkeypatch):
         },
     }
     state = run_cycle(quotes)
+    for _ in range(5):
+        if any(trade["market"] == "polymarket" for trade in state["trades"]):
+            break
+        state = run_cycle(quotes)
     decorated = _decorate(state)
     assert decorated["mode_label"] == "PAPER"
     assert len(decorated["accounts"]) == 3
     assert decorated["accounts"][0]["equity_hkd"] is not None
     assert decorated["switch_to_real"]["available"] is False
+    assert decorated["updated_at"].endswith(" HKT")
+    poly = [trade for trade in decorated["trades"] if trade["market"] == "polymarket"]
+    assert poly
+    assert decorated["polymarket_trade_count"] == len(poly)
+    assert all(trade["mode_label"] == "PAPER" for trade in poly)
+    assert all(str(trade["time"]).endswith(" HKT") for trade in poly)
 
 
 def test_polymarket_unavailable_does_not_invent_fill(tmp_path, monkeypatch):
@@ -89,6 +99,10 @@ def test_orjson_isolation_points_ccxt_at_stdlib_json():
     exchange = importlib.import_module("ccxt.base.exchange")
     assert exchange.json_parser is json
     assert exchange.Exchange.on_json_response(b'{"ok": true}') == {"ok": True}
+
+
+def test_format_hkt_labels_hong_kong_time():
+    assert format_hkt("2026-12-31T04:00:39.368305+00:00") == "2026-12-31 12:00:39 HKT"
 
 
 def test_empty_state_labels_proposed_balance():

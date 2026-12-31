@@ -6,6 +6,7 @@ import "./paperDesk.css";
 type Desk = {
   paused: boolean;
   updated_at: string;
+  polymarket_trade_count?: number;
   starting_note: string;
   currency_note: string;
   fx: { rate: number; source: string; live: boolean };
@@ -38,6 +39,25 @@ function money(value: number | null | undefined) {
 function tone(value: number | null | undefined) {
   if (!value) return "";
   return value > 0 ? "desk-up" : "desk-down";
+}
+
+function formatHkt(value: string | undefined) {
+  if (!value) return "—";
+  if (value.endsWith(" HKT")) return value;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Hong_Kong",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const pick = (type: string) => parts.find((part) => part.type === type)?.value || "";
+  return `${pick("year")}-${pick("month")}-${pick("day")} ${pick("hour")}:${pick("minute")}:${pick("second")} HKT`;
 }
 
 async function loadDesk(): Promise<Desk> {
@@ -95,7 +115,7 @@ export function PaperDesk() {
         });
     };
     tick();
-    const timer = window.setInterval(tick, 2500);
+    const timer = window.setInterval(tick, 700);
     return () => {
       alive = false;
       window.clearInterval(timer);
@@ -158,7 +178,7 @@ export function PaperDesk() {
             <div className="desk-kpi">
               <span>Risk limit hit</span>
               <strong>{desk.totals.risk_limit_hit ? "Yes" : "No"}</strong>
-              <div className="desk-muted">Last updated {desk.updated_at}</div>
+              <div className="desk-muted">Last updated {formatHkt(desk.updated_at)}</div>
             </div>
           </div>
 
@@ -192,12 +212,12 @@ export function PaperDesk() {
 
           <div className="desk-bots">
             {desk.bots.map((bot) => (
-              <div className={`desk-bot ${bot.status === "working" ? "working" : ""}`} key={bot.role}>
+              <div className={`desk-bot ${bot.status === "working" ? "working" : ""} ${bot.status === "paused" ? "paused" : ""}`} key={bot.role}>
                 <h3>
                   <span className="desk-pulse" />
                   {bot.role}
                 </h3>
-                <div className="desk-muted">{bot.status}</div>
+                <div className="desk-status">{bot.status === "working" ? "Working" : bot.status}</div>
                 <div>{bot.detail}</div>
               </div>
             ))}
@@ -208,7 +228,7 @@ export function PaperDesk() {
             <ul>
               {desk.feed.map((item) => (
                 <li key={item.id}>
-                  {item.text} <span className="desk-muted">{item.at}</span>
+                  {item.text} <span className="desk-muted">{formatHkt(item.at)}</span>
                 </li>
               ))}
             </ul>
@@ -218,6 +238,9 @@ export function PaperDesk() {
 
       {desk && current === "trades" && (
         <>
+          <p className="desk-note">
+            Polymarket paper trades: {desk.polymarket_trade_count ?? desk.trades.filter((trade) => trade.market === "polymarket").length}. Each fill is labeled PAPER.
+          </p>
           <div className="desk-filters">
             <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label="Filter by market">
               <option value="all">All markets</option>
@@ -251,7 +274,7 @@ export function PaperDesk() {
                   <tr key={trade.id}>
                     <td>{trade.market} · {trade.symbol} · PAPER</td>
                     <td>{trade.side}</td>
-                    <td>{trade.time}</td>
+                    <td>{formatHkt(trade.time)}</td>
                     <td>{money(trade.price_hkd)}</td>
                     <td>{trade.size}</td>
                     <td>{money(trade.fees_hkd)}</td>
@@ -322,7 +345,7 @@ export function PaperDesk() {
               <tbody>
                 {desk.risk_log.map((row) => (
                   <tr key={row.id}>
-                    <td>{row.at}</td>
+                    <td>{formatHkt(row.at)}</td>
                     <td>{row.account_id}</td>
                     <td>{row.limit}</td>
                     <td>{row.detail}</td>

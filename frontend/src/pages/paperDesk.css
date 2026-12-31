@@ -56,6 +56,9 @@
 .desk-bots { margin-top: 12px; }
 .desk-bot { flex: 1 1 150px; padding: 10px; min-height: 92px; }
 .desk-bot.working { box-shadow: inset 0 0 0 1px #3d5d7a; }
+.desk-bot.paused { box-shadow: inset 0 0 0 1px #8a7040; }
+.desk-status { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #9eb0c2; margin-bottom: 4px; }
+.desk-bot.working .desk-status { color: #5ec8ff; }
 .desk-pulse {
   width: 8px; height: 8px; border-radius: 50%;
   display: inline-block; margin-right: 6px; background: #4d6478;

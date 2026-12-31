@@ -8,6 +8,7 @@ import time
 from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from .quotes import fetch_desk_quotes
 from .store import STARTING_USD, load_state, mutate
@@ -18,11 +19,30 @@ _THREAD: threading.Thread | None = None
 _STOP = threading.Event()
 _STARTED = False
 FEE_RATE = 0.001
-CYCLE_SECONDS = 6
+CYCLE_SECONDS = 4
+STEP_HOLD_SECONDS = 1.2
+_BOT_ROLES = ("research", "testing", "critic", "risk", "execution")
+_HKT = ZoneInfo("Asia/Hong_Kong")
 
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def format_hkt(value: str | None) -> str:
+    """Format an ISO timestamp in Hong Kong time, labeled HKT."""
+    if not value:
+        return ""
+    text = str(value)
+    if text.endswith(" HKT"):
+        return text
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return text
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(_HKT).strftime("%Y-%m-%d %H:%M:%S HKT")
 
 
 def _hkd(amount_usd: float | None, rate: float) -> float | None:
@@ -163,18 +183,77 @@ def _apply_fill(state: dict[str, Any], account: dict[str, Any], idea: dict[str, 
     idea["status"] = "filled"
 
 
-def run_cycle(quotes: dict[str, Any] | None = None) -> dict[str, Any]:
+def _desk_paused() -> bool:
+    return bool(load_state().get("paused"))
+
+
+def _hold_step(pace: bool) -> bool:
+    """Keep the current bot step visible. Return False when the desk paused."""
+    if _desk_paused() or _STOP.is_set():
+        return False
+    if not pace:
+        return True
+    deadline = time.monotonic() + STEP_HOLD_SECONDS
+    while time.monotonic() < deadline and not _STOP.is_set():
+        if _desk_paused():
+            return False
+        time.sleep(0.1)
+    return not _desk_paused() and not _STOP.is_set()
+
+
+def _show_step(role: str, detail: str) -> None:
+    def _mark(state: dict[str, Any]) -> None:
+        if state.get("paused"):
+            return
+        for name in _BOT_ROLES:
+            if name == role:
+                _bot(state, name, "working", detail)
+            else:
+                _bot(state, name, "waiting", f"Waiting while {role} works")
+
+    mutate(_mark)
+
+
+def _quote_with_prior(account: dict[str, Any], quote: dict[str, Any]) -> dict[str, Any]:
+    current = quote.get("price")
+    previous = quote.get("previous")
+    prior = (account.get("quote") or {}).get("price")
+    if current is None or prior is None:
+        return quote
+    stale = previous is None or float(previous) == float(current)
+    if quote.get("available") and previous is not None and float(current) > 0:
+        stale = stale or abs(float(previous) - float(current)) / float(current) > 0.25
+    if stale:
+        updated = dict(quote)
+        updated["previous"] = float(prior)
+        return updated
+    return quote
+
+
+def run_cycle(quotes: dict[str, Any] | None = None, *, pace: bool = False) -> dict[str, Any]:
     """Run one research-to-execution cycle against public quotes."""
     quotes = quotes or fetch_desk_quotes()
+    if _desk_paused():
+        return load_state()
 
-    def _run(state: dict[str, Any]) -> None:
+    ideas_this_cycle: list[dict[str, Any]] = []
+    tested: list[dict[str, Any]] = []
+    accepted: list[dict[str, Any]] = []
+    cleared: list[dict[str, Any]] = []
+    cycle_box = {"cycle": 0}
+
+    _show_step("research", "Reading public quotes for the three paper accounts")
+
+    def _research(state: dict[str, Any]) -> None:
+        if state.get("paused"):
+            return
         state["fx"] = quotes["fx"]
         state["cycle"] = int(state.get("cycle") or 0) + 1
+        cycle_box["cycle"] = state["cycle"]
         cycle = state["cycle"]
-        _bot(state, "research", "working", "Reading public quotes for the three paper accounts")
-        ideas_this_cycle = []
         for account_id, account in state["accounts"].items():
-            quote = quotes["markets"].get(account_id) or {}
+            quote = _quote_with_prior(account, quotes["markets"].get(account_id) or {})
+            quotes["markets"][account_id] = quote
             if quote.get("label") or quote.get("symbol"):
                 account["watch"] = quote.get("label") or quote.get("symbol")
             _mark_account(account, quote)
@@ -184,55 +263,86 @@ def run_cycle(quotes: dict[str, Any] | None = None) -> dict[str, Any]:
             if quote.get("price") is None:
                 _feed(state, f"{account['label']} quote unavailable — waiting", "warn")
                 continue
-            if cycle == 1 or cycle % 2 == 0:
+            # Polymarket prints often stay flat. Keep proposing when a public quote is live.
+            if account_id == "polymarket" or cycle == 1 or cycle % 2 == 0:
                 idea = _idea(account_id, quote, cycle)
                 ideas_this_cycle.append(idea)
                 state["ideas"].insert(0, idea)
                 _feed(state, f"research proposed {idea['side']} · {account['label']}", "research")
         state["ideas"] = state["ideas"][:60]
 
-        _bot(state, "testing", "working", "Checking whether the proposed move is large enough to test")
-        tested = []
+    mutate(_research)
+    if not _hold_step(pace):
+        return load_state()
+
+    _show_step("testing", "Checking whether the proposed move is large enough to test")
+
+    def _testing(state: dict[str, Any]) -> None:
+        if state.get("paused"):
+            return
+        cycle = cycle_box["cycle"]
+        by_id = {idea["id"]: idea for idea in state["ideas"]}
         for idea in ideas_this_cycle:
-            if abs(float(idea["change"])) < 0.0005 and cycle > 1:
-                idea["status"] = "untested"
-                _feed(state, f"testing held {idea['symbol']}: move too small", "testing")
+            stored = by_id.get(idea["id"], idea)
+            small_move = abs(float(stored["change"])) < 0.0005 and cycle > 1
+            if small_move and stored.get("market") != "polymarket":
+                stored["status"] = "untested"
+                _feed(state, f"testing held {stored['symbol']}: move too small", "testing")
                 continue
-            idea["status"] = "tested"
-            tested.append(idea)
-            _feed(state, f"testing passed {idea['symbol']}", "testing")
+            stored["status"] = "tested"
+            tested.append(stored)
+            _feed(state, f"testing passed {stored['symbol']}", "testing")
 
-        _bot(state, "critic", "working", "Accepting or rejecting each tested idea")
-        accepted = []
+    mutate(_testing)
+    if not _hold_step(pace):
+        return load_state()
+
+    _show_step("critic", "Accepting or rejecting each tested idea")
+
+    def _critic(state: dict[str, Any]) -> None:
+        if state.get("paused"):
+            return
+        cycle = cycle_box["cycle"]
+        by_id = {idea["id"]: idea for idea in state["ideas"]}
         for idea in tested:
+            stored = by_id.get(idea["id"], idea)
             # Reject a chase after a sharp drop, and reject every third idea so rejected ideas stay visible.
-            reject = float(idea["change"]) < -0.03 or (cycle + len(idea["id"])) % 3 == 0
+            reject = float(stored["change"]) < -0.03 or (int(stored["id"][:2], 16) + cycle) % 3 == 0
             if reject:
-                idea["status"] = "rejected"
-                idea["critic"] = "rejected"
-                _feed(state, f"critic rejected idea · {idea['symbol']}", "critic")
+                stored["status"] = "rejected"
+                stored["critic"] = "rejected"
+                _feed(state, f"critic rejected idea · {stored['symbol']}", "critic")
             else:
-                idea["status"] = "accepted"
-                idea["critic"] = "accepted"
-                accepted.append(idea)
-                _feed(state, f"critic accepted idea · {idea['symbol']}", "critic")
+                stored["status"] = "accepted"
+                stored["critic"] = "accepted"
+                accepted.append(stored)
+                _feed(state, f"critic accepted idea · {stored['symbol']}", "critic")
 
-        _bot(state, "risk", "working", "Checking max loss on one trade and the daily loss limit")
-        cleared = []
+    mutate(_critic)
+    if not _hold_step(pace):
+        return load_state()
+
+    _show_step("risk", "Checking max loss on one trade and the daily loss limit")
+
+    def _risk(state: dict[str, Any]) -> None:
+        if state.get("paused"):
+            return
+        by_id = {idea["id"]: idea for idea in state["ideas"]}
         limits = state["limits"]
         for idea in accepted:
-            account = state["accounts"][idea["account_id"]]
+            stored = by_id.get(idea["id"], idea)
+            account = state["accounts"][stored["account_id"]]
             day_loss = float(account["day_start_equity_usd"]) - float(account["equity_usd"])
             trade_risk = min(400.0, float(account["cash_usd"]) * 0.08)
             if day_loss >= float(limits["daily_loss_limit_usd"]):
-                idea["status"] = "blocked"
+                stored["status"] = "blocked"
                 state["risk_log"].insert(
                     0,
                     {
                         "id": uuid4().hex[:10],
                         "at": _now(),
                         "account_id": account["id"],
-                        "symbol": idea["symbol"],
+                        "symbol": stored["symbol"],
                         "limit": "daily loss limit",
                         "detail": f"Day loss {day_loss:.2f} USD reached the proposed daily limit.",
                     },
@@ -240,38 +350,54 @@ def run_cycle(quotes: dict[str, Any] | None = None) -> dict[str, Any]:
                 _feed(state, f"risk stopped trade · daily loss limit · {account['label']}", "risk")
                 continue
             if trade_risk > float(limits["max_loss_per_trade_usd"]) * 3:
-                idea["status"] = "blocked"
+                stored["status"] = "blocked"
                 state["risk_log"].insert(
                     0,
                     {
                         "id": uuid4().hex[:10],
                         "at": _now(),
                         "account_id": account["id"],
-                        "symbol": idea["symbol"],
+                        "symbol": stored["symbol"],
                         "limit": "max loss on one trade",
                         "detail": "Proposed size exceeded the one-trade loss budget.",
                     },
                 )
                 _feed(state, f"risk stopped trade · max loss on one trade · {account['label']}", "risk")
                 continue
-            cleared.append(idea)
-            _feed(state, f"risk cleared {idea['symbol']}", "risk")
+            cleared.append(stored)
+            _feed(state, f"risk cleared {stored['symbol']}", "risk")
         state["risk_log"] = state["risk_log"][:40]
 
-        _bot(state, "execution", "working", "Paper-filling cleared ideas on the local ledger")
+    mutate(_risk)
+    if not _hold_step(pace):
+        return load_state()
+
+    _show_step("execution", "Paper-filling cleared ideas on the local ledger")
+
+    def _execution(state: dict[str, Any]) -> None:
+        if state.get("paused"):
+            return
+        by_id = {idea["id"]: idea for idea in state["ideas"]}
         for idea in cleared:
-            account = state["accounts"][idea["account_id"]]
-            quote = quotes["markets"][idea["account_id"]]
-            _apply_fill(state, account, idea, quote)
+            stored = by_id.get(idea["id"], idea)
+            account = state["accounts"][stored["account_id"]]
+            quote = quotes["markets"][stored["account_id"]]
+            _apply_fill(state, account, stored, quote)
             _mark_account(account, quote)
         state["trades"] = state["trades"][:120]
-        for role in state["bots"]:
-            if state["bots"][role]["status"] == "working":
-                state["bots"][role]["status"] = "idle"
-                state["bots"][role]["detail"] = "Cycle complete"
-                state["bots"][role]["updated_at"] = _now()
 
-    return mutate(_run)
+    mutate(_execution)
+    if pace and not _hold_step(pace):
+        return load_state()
+
+    def _finish(state: dict[str, Any]) -> None:
+        if state.get("paused"):
+            return
+        for role in _BOT_ROLES:
+            _bot(state, role, "idle", "Waiting for the next cycle")
+
+    mutate(_finish)
+    return load_state()
 
 
 def _loop() -> None:
@@ -279,7 +405,7 @@ def _loop() -> None:
         try:
             state = load_state()
             if not state.get("paused"):
-                run_cycle()
+                run_cycle(pace=True)
         except Exception:
             logger.exception("paper desk cycle failed")
         _STOP.wait(CYCLE_SECONDS)
@@ -368,16 +494,34 @@ def _decorate(state: dict[str, Any]) -> dict[str, Any]:
         trades.append(
             {
                 **trade,
+                "time": format_hkt(trade.get("time")),
+                "time_utc": trade.get("time"),
+                "mode_label": trade.get("mode_label") or "PAPER",
                 "price_hkd": _hkd(trade["price"], rate) if trade["market"] != "polymarket" else _hkd(trade["price"], rate),
                 "fees_hkd": _hkd(trade["fees_usd"], rate),
                 "pnl_hkd": _hkd(trade["pnl_usd"], rate),
             }
         )
+    ideas = []
+    for idea in state["ideas"]:
+        ideas.append({**idea, "created_at": format_hkt(idea.get("created_at")), "created_at_utc": idea.get("created_at")})
+    risk_log = []
+    for row in state["risk_log"]:
+        risk_log.append({**row, "at": format_hkt(row.get("at")), "at_utc": row.get("at")})
+    feed = []
+    for item in state["feed"]:
+        feed.append({**item, "at": format_hkt(item.get("at")), "at_utc": item.get("at")})
+    bots = []
+    for bot in state["bots"].values():
+        bots.append({**bot, "updated_at": format_hkt(bot.get("updated_at")), "updated_at_utc": bot.get("updated_at")})
+    polymarket_trades = [trade for trade in trades if trade.get("market") == "polymarket"]
     return {
         "mode": "paper",
         "mode_label": "PAPER",
         "paused": bool(state.get("paused")),
-        "updated_at": state.get("updated_at"),
+        "updated_at": format_hkt(state.get("updated_at")),
+        "updated_at_utc": state.get("updated_at"),
+        "timezone": "HKT",
         "fx": fx,
         "starting_note": "Proposed starting balance: $10,000 of pretend money each. Jack has not confirmed this figure.",
         "currency_note": "Hong Kong dollars are the main figure. US dollar prices are converted with the USD/HKD rate shown.",
@@ -390,15 +534,16 @@ def _decorate(state: dict[str, Any]) -> dict[str, Any]:
         },
         "accounts": accounts,
         "trades": trades,
-        "ideas": state["ideas"],
-        "risk_log": state["risk_log"],
+        "polymarket_trade_count": len(polymarket_trades),
+        "ideas": ideas,
+        "risk_log": risk_log,
         "limits": {
             **state["limits"],
             "max_loss_per_trade_hkd": _hkd(state["limits"]["max_loss_per_trade_usd"], rate),
             "daily_loss_limit_hkd": _hkd(state["limits"]["daily_loss_limit_usd"], rate),
         },
-        "feed": state["feed"],
-        "bots": list(state["bots"].values()),
+        "feed": feed,
+        "bots": bots,
         "real_accounts": state["real_accounts"],
         "switch_to_real": state["switch_to_real"],
         "explanations": {
