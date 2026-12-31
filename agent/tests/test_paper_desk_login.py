@@ -23,6 +23,8 @@ def test_login_page_exists(desk_client):
     response = desk_client.get("/login")
     assert response.status_code == 200
     assert "Trading desk login" in response.text
+    assert "Continue with Google" in response.text
+    assert "Only jackccy@gmail.com can sign in." in response.text
     assert PASSWORD not in response.text
 
 
@@ -72,3 +74,69 @@ def test_logged_in_request_succeeds(desk_client):
 def test_localhost_is_not_trusted_without_login(desk_client):
     response = desk_client.get("/api/paper-desk")
     assert response.status_code == 401
+
+
+def _google_env(monkeypatch):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test-google-client-id")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "test-google-client-secret")
+
+
+def test_google_start_redirects_when_configured(desk_client, monkeypatch):
+    _google_env(monkeypatch)
+    response = desk_client.get("/api/auth/google-start", follow_redirects=False)
+    assert response.status_code == 302
+    location = response.headers["location"]
+    assert location.startswith("https://accounts.google.com/o/oauth2/v2/auth?")
+    assert "login_hint=jackccy%40gmail.com" in location
+    assert "code_challenge=" in location
+    assert "code_challenge_method=S256" in location
+    assert "state=" in location
+    assert "paper_desk_google_oauth" in response.cookies
+
+    alias = desk_client.get("/api/auth/google", follow_redirects=False)
+    assert alias.status_code == 302
+    assert alias.headers["location"].startswith("https://accounts.google.com/")
+
+
+def _start_google(desk_client):
+    started = desk_client.get("/api/auth/google-start", follow_redirects=False)
+    query = started.headers["location"].split("?", 1)[1]
+    state = dict(part.split("=", 1) for part in query.split("&"))["state"]
+    return state
+
+
+def test_google_callback_rejects_non_owner(desk_client, monkeypatch):
+    _google_env(monkeypatch)
+    state = _start_google(desk_client)
+
+    def fake_exchange(code, verifier, origin):
+        return {"email": "someone@example.com", "email_verified": True}
+
+    monkeypatch.setattr("src.paper_desk.login.exchange_google_code", fake_exchange)
+    response = desk_client.get(
+        f"/api/auth/callback/google?code=test-code&state={state}",
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/login?auth_error=not_allowed"
+    assert desk_client.get("/api/paper-desk").status_code == 401
+
+
+def test_google_callback_accepts_only_the_owner(desk_client, monkeypatch):
+    _google_env(monkeypatch)
+    state = _start_google(desk_client)
+
+    def fake_exchange(code, verifier, origin):
+        return {"email": "Jack.ccy@googlemail.com", "email_verified": True}
+
+    monkeypatch.setattr("src.paper_desk.login.exchange_google_code", fake_exchange)
+    response = desk_client.get(
+        f"/api/auth/callback/google?code=test-code&state={state}",
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/paper-desk"
+    assert "paper_desk_session" in response.cookies
+    overview = desk_client.get("/api/paper-desk")
+    assert overview.status_code == 200
+    assert overview.json()["mode_label"] == "PAPER"
