@@ -901,7 +901,7 @@
     "projects": "리서치 프로젝트",
     "news": "시장 뉴스",
     "researchLab": "리서치 실험실",
-    "paperDesk": "페이퍼 데스크"
+    "paperDesk": "트레이딩 데스크"
   },
   "projects": {
     "researchDraft": "{{question}}\n원자료를 확인하고 간략히 답해 주세요. 결론, 근거와 미확인 사항을 현재 프로젝트에 노트로 저장해 주세요.",

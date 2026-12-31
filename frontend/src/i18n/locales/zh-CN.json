@@ -901,7 +901,7 @@
     "projects": "研究课题",
     "news": "市场快讯",
     "researchLab": "研究实验室",
-    "paperDesk": "模拟交易台"
+    "paperDesk": "交易台"
   },
   "projects": {
     "researchDraft": "{{question}}\n请核对原始资料，用中文简短回答。把结论、来源和未核实之处保存为当前课题的一篇笔记。笔记正文用日常语言，价格保留到分，不列工具名或内部编号。",

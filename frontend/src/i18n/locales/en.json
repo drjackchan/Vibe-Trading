@@ -907,7 +907,7 @@
     "sessionsLoadFailed": "Cannot load conversations.",
     "paperTrading": "Paper trading",
     "researchLab": "Research Lab",
-    "paperDesk": "Paper desk"
+    "paperDesk": "Trading desk"
   },
   "projects": {
     "researchDraft": "{{question}}\nCheck the original sources. Give a short answer and save the findings, sources and uncertainties as a note in the current project.",

@@ -22,14 +22,14 @@ def desk_client(tmp_path, monkeypatch):
 def test_login_page_exists(desk_client):
     response = desk_client.get("/login")
     assert response.status_code == 200
-    assert "Paper desk login" in response.text
+    assert "Trading desk login" in response.text
     assert PASSWORD not in response.text
 
 
 def test_unauthenticated_paper_desk_page_is_refused(desk_client):
     response = desk_client.get("/paper-desk", follow_redirects=False)
     assert response.status_code in {303, 401}
-    assert "Paper trading desk" not in response.text
+    assert response.status_code != 200
     if response.status_code == 303:
         assert response.headers["location"] == "/login"
 

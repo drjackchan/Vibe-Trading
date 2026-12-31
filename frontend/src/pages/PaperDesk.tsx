@@ -66,7 +66,7 @@ async function loadDesk(): Promise<Desk> {
     window.location.assign("/login");
     throw new Error("Login required");
   }
-  if (!response.ok) throw new Error("Paper desk is unavailable");
+  if (!response.ok) throw new Error("Trading desk is unavailable");
   return response.json();
 }
 
@@ -147,7 +147,7 @@ export function PaperDesk() {
     <div className="paper-desk">
       <div className="desk-top">
         <div>
-          <div className="desk-brand">Paper trading desk</div>
+          <div className="desk-brand">Trading desk</div>
           <div className="desk-muted">Local pretend-money monitor. Live trading is hard-disabled.</div>
         </div>
         <div className="desk-tabs">
@@ -159,7 +159,7 @@ export function PaperDesk() {
         </div>
       </div>
 
-      <nav className="desk-tabs" aria-label="Paper desk pages">
+      <nav className="desk-tabs" aria-label="Trading desk pages">
         {PAGES.map((item) => (
           <Link key={item.id} to={item.to} className={current === item.id ? "active" : ""}>
             {item.label}
@@ -168,7 +168,7 @@ export function PaperDesk() {
       </nav>
 
       {error && <p className="desk-note">{error}</p>}
-      {!desk && !error && <p className="desk-note">Loading the paper desk…</p>}
+      {!desk && !error && <p className="desk-note">Loading the trading desk…</p>}
 
       {desk && current === "overview" && (
         <>

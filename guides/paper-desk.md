@@ -1,4 +1,4 @@
-# Paper trading desk
+# Trading desk
 
 Open the desk at `/paper-desk` after building this source tree and starting the API. Every page and every API route, including pause and resume, requires a login. Localhost is not trusted once the server is running.
 

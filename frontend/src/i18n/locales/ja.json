@@ -901,7 +901,7 @@
     "projects": "リサーチプロジェクト",
     "news": "市場ニュース",
     "researchLab": "リサーチラボ",
-    "paperDesk": "ペーパーデスク"
+    "paperDesk": "トレーディングデスク"
   },
   "projects": {
     "researchDraft": "{{question}}\n一次資料を確認し、簡潔に回答してください。結論、根拠、未確認事項を現在のプロジェクトのノートに保存してください。",

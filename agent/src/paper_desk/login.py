@@ -86,7 +86,7 @@ def _wants_html(request: Request) -> bool:
 def _login_page(message: str = "") -> HTMLResponse:
     configured = bool(configured_password())
     note = message or (
-        "Enter the paper desk password."
+        "Enter the trading desk password."
         if configured
         else "Login is not configured. Set PAPER_DESK_PASSWORD in the environment."
     )
@@ -95,7 +95,7 @@ def _login_page(message: str = "") -> HTMLResponse:
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Paper desk login</title>
+  <title>Trading desk login</title>
   <style>
     body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b1016; color: #e7eef6; font-family: sans-serif; }}
     form {{ width: min(360px, 92vw); background: #121923; border: 1px solid #243140; border-radius: 12px; padding: 20px; }}
@@ -106,7 +106,7 @@ def _login_page(message: str = "") -> HTMLResponse:
 </head>
 <body>
   <form method="post" action="/login">
-    <h1>Paper desk login</h1>
+    <h1>Trading desk login</h1>
     <p>{note}</p>
     <label for="password">Password</label>
     <input id="password" name="password" type="password" autocomplete="current-password" {disabled}>

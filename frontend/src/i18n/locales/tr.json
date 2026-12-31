@@ -865,7 +865,7 @@
     "projects": "Araştırma projeleri",
     "news": "Piyasa haberleri",
     "researchLab": "Araştırma laboratuvarı",
-    "paperDesk": "Kagit masa"
+    "paperDesk": "İşlem masası"
   },
   "projects": {
     "researchDraft": "{{question}}\nÖzgün kaynakları kontrol edip kısa yanıt ver. Bulguları, kaynakları ve belirsizlikleri mevcut projeye not olarak kaydet.",
