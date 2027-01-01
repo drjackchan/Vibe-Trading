@@ -26,6 +26,14 @@ def serve(app: FastAPI, argv: list[str] | None, *, repo_root: Path) -> int:
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 2
 
+    in_container = Path("/.dockerenv").exists()
+    if not _is_loopback_bind_host(args.host) and not in_container:
+        print(
+            f"[error] This paper-desk fork binds to localhost only. "
+            f"Refusing host {args.host}. Use --host 127.0.0.1."
+        )
+        return 2
+
     if not _is_loopback_bind_host(args.host) and not _configured_api_key():
         print(
             f"[warn] Binding to {args.host} without API_AUTH_KEY set. "
@@ -40,7 +48,7 @@ def serve(app: FastAPI, argv: list[str] | None, *, repo_root: Path) -> int:
     if args.dev and frontend_root.exists():
         print("[dev] Starting Vite dev server on :5173 ...")
         vite_proc = subprocess.Popen(
-            ["npx", "vite", "--host", "0.0.0.0"],
+            ["npx", "vite", "--host", "127.0.0.1"],
             cwd=str(frontend_root),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

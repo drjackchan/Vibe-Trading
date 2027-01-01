@@ -221,6 +221,9 @@ def wrap_live_broker_tools(
     broker = _broker_for(server_name, url)
     curated = _BROKER_CURATED_MAPS.get(broker)
     halted = halt_flag_set(broker)
+    from src.paper_only import live_trading_disabled
+
+    paper_only = live_trading_disabled()
 
     result: list[MCPRemoteTool] = []
     for tool in wrappers:
@@ -229,12 +232,14 @@ def wrap_live_broker_tools(
         if tool_class is ToolClass.READ:
             tool.is_readonly = True
             result.append(tool)
-        elif halted:
-            # WRITE/UNKNOWN + halt tripped -> do not even hand it to the model.
+        elif halted or paper_only:
+            # WRITE/UNKNOWN + halt tripped, or paper-only fork -> omit order tools.
             logger.warning(
-                "live kill switch tripped for broker '%s' — omitting order tool '%s' from the registry",
+                "live order tool omitted for broker '%s' tool '%s' (halt=%s paper_only=%s)",
                 broker,
                 spec.remote_name,
+                halted,
+                paper_only,
             )
         else:
             # WRITE or UNKNOWN -> mandate-gated (fail-closed for UNKNOWN).

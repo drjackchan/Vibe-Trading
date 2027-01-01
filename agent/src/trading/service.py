@@ -847,6 +847,11 @@ def place_order(
     gate and IBKR stays read-only.
     """
     profile = profile_by_id(profile_id)
+    from src.paper_only import refuse_broker_write
+
+    blocked = refuse_broker_write(profile)
+    if blocked:
+        return _with_profile(profile, blocked)
     if profile.transport != "broker_sdk":
         return _unsupported(profile, "orders.place")
     if profile.readonly:
@@ -911,6 +916,11 @@ def cancel_order(
     action must be logged (Red Lines).
     """
     profile = profile_by_id(profile_id)
+    from src.paper_only import refuse_broker_write
+
+    blocked = refuse_broker_write(profile)
+    if blocked:
+        return _with_profile(profile, blocked)
     if profile.transport != "broker_sdk":
         return _unsupported(profile, "orders.cancel")
     if profile.readonly:
@@ -1119,6 +1129,11 @@ def close_position(
 ) -> dict[str, Any]:
     """Close or partially close a position (eToro connector)."""
     profile = profile_by_id(profile_id)
+    from src.paper_only import refuse_broker_write
+
+    blocked = refuse_broker_write(profile)
+    if blocked:
+        return _with_profile(profile, blocked)
     if profile.connector != "etoro":
         return _unsupported_etoro(profile, "positions.close")
     overrides = dict(overrides)
@@ -1159,6 +1174,11 @@ def cancel_close_order(
 ) -> dict[str, Any]:
     """Cancel a pending market close order (eToro connector)."""
     profile = profile_by_id(profile_id)
+    from src.paper_only import refuse_broker_write
+
+    blocked = refuse_broker_write(profile)
+    if blocked:
+        return _with_profile(profile, blocked)
     if profile.connector != "etoro":
         return _unsupported_etoro(profile, "orders.cancel_close")
     overrides = dict(overrides)
@@ -1197,6 +1217,11 @@ def edit_position_stops(
 ) -> dict[str, Any]:
     """Modify SL/TP on an open position (eToro connector)."""
     profile = profile_by_id(profile_id)
+    from src.paper_only import refuse_broker_write
+
+    blocked = refuse_broker_write(profile)
+    if blocked:
+        return _with_profile(profile, blocked)
     if profile.connector != "etoro":
         return _unsupported_etoro(profile, "positions.edit")
     overrides = dict(overrides)

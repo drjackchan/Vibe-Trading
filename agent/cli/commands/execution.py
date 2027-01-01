@@ -457,9 +457,8 @@ def _run_agent(
     registry = build_registry(
         policy=policy,
         persistent_memory=pm,
-        # Keep the local CLI default, but respect an explicit host opt-out.
-        include_shell_tools=(policy.shell_tools_enabled
-                             or "vibe_trading_enable_shell_tools" not in settings.api.model_fields_set),
+        # Paper-desk fork: shell tools stay off unless the host explicitly opts in.
+        include_shell_tools=policy.shell_tools_enabled,
         agent_config=agent_config,
         session_id=session_id or None,
         warn_callback=_mcp_warn,

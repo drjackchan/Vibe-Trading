@@ -173,6 +173,30 @@ def _sandbox_runtime_root():
 
 
 @pytest.fixture(autouse=True)
+def _legacy_tests_lift_paper_desk_login(request, monkeypatch):
+    """Keep login required in production, while older HTTP tests can still run.
+
+    Only ``test_paper_desk_login.py`` exercises the login gate.
+    """
+    if request.node.path.name == "test_paper_desk_login.py":
+        return
+    monkeypatch.setattr("src.paper_desk.login.login_required", lambda: False)
+
+
+@pytest.fixture(autouse=True)
+def _legacy_live_tests_lift_paper_lock(request, monkeypatch):
+    """Keep production paper-only, while legacy live-gate unit tests can still run.
+
+    The paper-desk fork hard-disables live and broker-write paths. Older tests
+    still exercise those internals. Only tests in ``test_paper_desk_safety``
+    keep the lock on.
+    """
+    if request.node.path.name == "test_paper_desk_safety.py":
+        return
+    monkeypatch.setattr("src.paper_only.PAPER_ONLY", False)
+
+
+@pytest.fixture(autouse=True)
 def _reset_env_config():
     """Isolate each test from the process environment and the config cache.
 

@@ -845,7 +845,8 @@
       "paperTrading": "使用模拟资金测试每日交易，不向券商发送订单。",
       "projects": "把假设、策略、因子和笔记连同背后的运行结果放在一起。",
       "news": "按时间倒序浏览市场新闻。",
-      "researchLab": "检验交易成本、锁定参数的样本外表现、因子定义和已保存的研究证据。"
+      "researchLab": "检验交易成本、锁定参数的样本外表现、因子定义和已保存的研究证据。",
+      "paperDesk": "Watch three local paper accounts, bot panels, and public prices. No broker orders are sent."
     },
     "instructions": {
       "reports": "先在研究助手中描述策略并完成回测，再到这里打开结果。聊天生成的 PDF 等文档在原对话中下载。",
@@ -859,7 +860,8 @@
       "paperTrading": "服务在线时，每个交易日收盘约 30 分钟后结算。只有启用异常诊断后，才可能产生模型费用。",
       "projects": "可以新建课题，也可以让研究助手在保存研究时自动创建。打开课题即可添加想法和笔记、比较笔记修订并导出。在对话上方的栏中可以把课题关联到当前对话。",
       "news": "点击标题查看摘要，选择「阅读原文」前往发布网站。",
-      "researchLab": "检验交易成本、锁定参数的样本外表现、因子定义和已保存的研究证据。"
+      "researchLab": "检验交易成本、锁定参数的样本外表现、因子定义和已保存的研究证据。",
+      "paperDesk": "Open Overview, Trades, Ideas, or Risk. Use Pause to freeze the desk. Paper and real stay separately labeled."
     }
   },
   "layout": {
@@ -898,7 +900,8 @@
     "paperTrading": "模拟交易",
     "projects": "研究课题",
     "news": "市场快讯",
-    "researchLab": "研究实验室"
+    "researchLab": "研究实验室",
+    "paperDesk": "交易台"
   },
   "projects": {
     "researchDraft": "{{question}}\n请核对原始资料，用中文简短回答。把结论、来源和未核实之处保存为当前课题的一篇笔记。笔记正文用日常语言，价格保留到分，不列工具名或内部编号。",
@@ -5069,7 +5072,7 @@
     "paperPin": "模拟账户版本",
     "accountScope": "回放类型",
     "volumeCap": "成交量参与上限",
-    "oneTime": "一次调仓",
+    "oneTime": "单次研究",
     "inStages": "分期调仓",
     "payState": "计划中",
     "tradeAction": "交易方向",
@@ -5503,7 +5506,6 @@
     "next_open_to_close": "下个交易日开盘买、收盘卖",
     "watchSetup": "按已确认的规则跟踪持仓",
     "localSource": "本地研究和持仓",
-    "oneTime": "单次研究",
     "eitherWay": "上涨或下跌至少",
     "addPage": "添加页码",
     "inputGap": "补齐资料后再试",

@@ -117,4 +117,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8899/live')" || exit 1
 
 # Run API server (serves frontend/dist as static files)
+# Bind all container interfaces so Compose can publish the port. The default
+# Compose file publishes 127.0.0.1 only; this image must not be published on a LAN.
 CMD ["vibe-trading", "serve", "--host", "0.0.0.0", "--port", "8899"]

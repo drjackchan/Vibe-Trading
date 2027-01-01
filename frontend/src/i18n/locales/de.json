@@ -851,7 +851,8 @@
       "paperTrading": "Tägliche Trades mit virtuellem Kapital testen. Es werden keine Brokeraufträge gesendet.",
       "projects": "Hypothesen, Strategien, Faktoren und Notizen mit den zugrunde liegenden Läufen bündeln.",
       "news": "Marktnachrichten mit den neuesten Meldungen zuerst.",
-      "researchLab": "Prüfen Sie Kosten, fixierte Parameter außerhalb der Stichprobe, Faktordefinitionen und gespeicherte Belege."
+      "researchLab": "Prüfen Sie Kosten, fixierte Parameter außerhalb der Stichprobe, Faktordefinitionen und gespeicherte Belege.",
+      "paperDesk": "Watch three local paper accounts, bot panels, and public prices. No broker orders are sent."
     },
     "instructions": {
       "reports": "Bitte den Assistenten zuerst um einen Strategie-Backtest und öffne hier die Ergebnisse. Im Chat erstellte PDFs und andere Dokumente lädst du in der ursprünglichen Unterhaltung herunter.",
@@ -865,7 +866,8 @@
       "paperTrading": "Bei Aktivierung erfolgt die tägliche Abrechnung etwa 30 Minuten nach Börsenschluss. KI prüft nur Störungen.",
       "projects": "Lege ein Projekt an oder lass den Forschungsassistenten beim Speichern eines anlegen. Öffne ein Projekt, um Ideen und Notizen hinzuzufügen, Notiz-Revisionen zu vergleichen und zu exportieren. Ordne einem Chat über die Leiste über dem Gespräch ein Projekt zu.",
       "news": "Wähle eine Schlagzeile aus, um die Zusammenfassung zu lesen. Über den Link gelangst du zum Originalartikel.",
-      "researchLab": "Prüfen Sie Kosten, fixierte Parameter außerhalb der Stichprobe, Faktordefinitionen und gespeicherte Belege."
+      "researchLab": "Prüfen Sie Kosten, fixierte Parameter außerhalb der Stichprobe, Faktordefinitionen und gespeicherte Belege.",
+      "paperDesk": "Open Overview, Trades, Ideas, or Risk. Use Pause to freeze the desk. Paper and real stay separately labeled."
     }
   },
   "layout": {
@@ -904,7 +906,8 @@
     "paperTrading": "Simulierter Handel",
     "projects": "Forschungsprojekte",
     "news": "Marktnachrichten",
-    "researchLab": "Forschungslabor"
+    "researchLab": "Forschungslabor",
+    "paperDesk": "Trading-Desk"
   },
   "projects": {
     "researchDraft": "{{question}}\nPrüfe die Originalquellen und antworte kurz. Speichere Ergebnisse, Quellen und offene Fragen als Notiz im aktuellen Projekt.",
@@ -5069,7 +5072,7 @@
     "paperPin": "Simulationskontoversion",
     "accountScope": "Wiedergabeart",
     "volumeCap": "Volumenanteil maximal",
-    "oneTime": "Einmalig",
+    "oneTime": "Einmalige Analyse",
     "inStages": "Gestaffelt",
     "payState": "Geplant",
     "tradeAction": "Handelsaktion",
@@ -5502,7 +5505,6 @@
     "fields": "Spaltennamen",
     "researchQuestion": "Fragestellung",
     "eitherWay": "Änderung in beide Richtungen ab",
-    "oneTime": "Einmalige Analyse",
     "localSource": "Lokale Analysen und Positionen",
     "watchSetup": "Bestände nach bestätigter Regel verfolgen",
     "auditResults": "Einfluss der Historie",

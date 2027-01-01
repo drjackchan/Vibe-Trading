@@ -851,7 +851,8 @@
       "paperTrading": "Teste operações diárias com recursos fictícios. Nenhuma ordem é enviada à corretora.",
       "projects": "Mantenha hipóteses, estratégias, fatores e notas junto com as execuções que as sustentam.",
       "news": "Veja as notícias do mercado em ordem da mais recente para a mais antiga.",
-      "researchLab": "Verifique custos, parâmetros fixados fora da amostra, fórmulas de fatores e evidências salvas."
+      "researchLab": "Verifique custos, parâmetros fixados fora da amostra, fórmulas de fatores e evidências salvas.",
+      "paperDesk": "Watch three local paper accounts, bot panels, and public prices. No broker orders are sent."
     },
     "instructions": {
       "reports": "Primeiro peça ao assistente um backtest de uma estratégia e abra os resultados aqui. Baixe PDFs e documentos gerados no chat na conversa original.",
@@ -865,7 +866,8 @@
       "paperTrading": "Quando ativada, a liquidação diária ocorre cerca de 30 minutos após o fechamento. A IA só analisa falhas.",
       "projects": "Crie um projeto ou deixe o assistente de pesquisa iniciar um ao salvar uma pesquisa. Abra um projeto para adicionar ideias e notas, comparar revisões de notas e exportá-las. Vincule um projeto a um chat pela barra acima da conversa.",
       "news": "Selecione uma manchete para ler o resumo e abra o artigo original no site do veículo.",
-      "researchLab": "Verifique custos, parâmetros fixados fora da amostra, fórmulas de fatores e evidências salvas."
+      "researchLab": "Verifique custos, parâmetros fixados fora da amostra, fórmulas de fatores e evidências salvas.",
+      "paperDesk": "Open Overview, Trades, Ideas, or Risk. Use Pause to freeze the desk. Paper and real stay separately labeled."
     }
   },
   "layout": {
@@ -904,7 +906,8 @@
     "paperTrading": "Negociação simulada",
     "projects": "Projetos de pesquisa",
     "news": "Notícias do mercado",
-    "researchLab": "Laboratório de pesquisa"
+    "researchLab": "Laboratório de pesquisa",
+    "paperDesk": "Mesa de trading"
   },
   "projects": {
     "researchDraft": "{{question}}\nConfira as fontes originais e responda brevemente. Salve as conclusões, fontes e dúvidas em uma nota do projeto atual.",
@@ -5069,7 +5072,7 @@
     "paperPin": "Versão da conta simulada",
     "accountScope": "Tipo de reprodução",
     "volumeCap": "Limite de participação",
-    "oneTime": "Uma operação",
+    "oneTime": "Análise única",
     "inStages": "Em etapas",
     "payState": "Planejado",
     "tradeAction": "Tipo de negociação",
@@ -5502,7 +5505,6 @@
     "fields": "Colunas",
     "researchQuestion": "Pergunta de pesquisa",
     "eitherWay": "Variação absoluta mínima",
-    "oneTime": "Análise única",
     "localSource": "Estudos e posições locais",
     "watchSetup": "Acompanhar posições pela regra confirmada",
     "auditResults": "Efeito do histórico",

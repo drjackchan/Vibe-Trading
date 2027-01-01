@@ -845,7 +845,8 @@
       "paperTrading": "가상 자금으로 일별 거래를 테스트합니다. 증권사에 주문을 보내지 않습니다.",
       "projects": "가설, 전략, 팩터, 노트를 근거가 되는 실행 결과와 함께 보관합니다.",
       "news": "시장 뉴스를 최신순으로 확인하세요.",
-      "researchLab": "거래 비용, 고정 매개변수의 표본 외 성과, 팩터 정의와 저장된 증거를 검증합니다."
+      "researchLab": "거래 비용, 고정 매개변수의 표본 외 성과, 팩터 정의와 저장된 증거를 검증합니다.",
+      "paperDesk": "Watch three local paper accounts, bot panels, and public prices. No broker orders are sent."
     },
     "instructions": {
       "reports": "먼저 도우미에게 전략 백테스트를 요청한 후 여기에서 결과를 엽니다. 대화에서 생성한 PDF 등은 원래 대화에서 다운로드하세요.",
@@ -859,7 +860,8 @@
       "paperTrading": "활성화하면 매일 마감 약 30분 후 정산하며 이상 시에만 AI가 진단합니다.",
       "projects": "프로젝트를 만들거나, 리서치 어시스턴트가 연구를 저장할 때 만들도록 두세요. 프로젝트를 열면 아이디어와 노트를 추가하고 노트 수정본을 비교·내보낼 수 있습니다. 대화 위 막대에서 대화에 프로젝트를 연결합니다.",
       "news": "제목을 선택해 요약을 읽고 원문 링크로 발행사의 기사를 여세요.",
-      "researchLab": "거래 비용, 고정 매개변수의 표본 외 성과, 팩터 정의와 저장된 증거를 검증합니다."
+      "researchLab": "거래 비용, 고정 매개변수의 표본 외 성과, 팩터 정의와 저장된 증거를 검증합니다.",
+      "paperDesk": "Open Overview, Trades, Ideas, or Risk. Use Pause to freeze the desk. Paper and real stay separately labeled."
     }
   },
   "layout": {
@@ -898,7 +900,8 @@
     "paperTrading": "모의 거래",
     "projects": "리서치 프로젝트",
     "news": "시장 뉴스",
-    "researchLab": "리서치 실험실"
+    "researchLab": "리서치 실험실",
+    "paperDesk": "트레이딩 데스크"
   },
   "projects": {
     "researchDraft": "{{question}}\n원자료를 확인하고 간략히 답해 주세요. 결론, 근거와 미확인 사항을 현재 프로젝트에 노트로 저장해 주세요.",
@@ -5069,7 +5072,7 @@
     "paperPin": "모의 계좌 버전",
     "accountScope": "재생 유형",
     "volumeCap": "거래량 참여 한도",
-    "oneTime": "일괄 조정",
+    "oneTime": "일회성 조사",
     "inStages": "분할 조정",
     "payState": "예정",
     "tradeAction": "거래 유형",
@@ -5502,7 +5505,6 @@
     "fields": "열 이름",
     "researchQuestion": "연구 주제",
     "eitherWay": "상승 또는 하락 최소",
-    "oneTime": "일회성 조사",
     "localSource": "로컬 분석 및 보유 종목",
     "watchSetup": "확인된 규칙으로 보유 종목 추적",
     "auditResults": "과거 데이터의 영향",

@@ -143,7 +143,13 @@ def test_security_headers_present_on_response() -> None:
     assert response.headers.get("X-Content-Type-Options") == "nosniff"
     assert response.headers.get("X-Frame-Options") == "DENY"
     assert response.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
-    assert "geolocation=()" in response.headers.get("Permissions-Policy", "")
+    policy = response.headers.get("Permissions-Policy", "")
+    assert policy == (
+        "geolocation=(), camera=(), microphone=(self), payment=(), usb=(), "
+        "magnetometer=(), gyroscope=(), accelerometer=()"
+    )
+    # microphone=() is an empty allowlist and would block this site too.
+    assert "microphone=()" not in policy
 
     # Enforcing by default -- Report-Only provides no protection.
     csp = response.headers.get("Content-Security-Policy", "")

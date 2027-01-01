@@ -973,6 +973,10 @@ def register_live_routes(
     @app.post("/mandate/commit", dependencies=[Depends(require_auth)])
     async def commit_mandate_endpoint(payload: CommitMandateRequest):
         """Commit a user-selected mandate profile — the only mandate write path."""
+        from src.paper_only import MANDATE_DISABLED_ERROR, live_trading_disabled
+
+        if live_trading_disabled():
+            raise HTTPException(status_code=403, detail=MANDATE_DISABLED_ERROR)
         if payload.consent_ack is not True:
             raise HTTPException(status_code=400, detail="consent_ack must be true to commit a mandate")
 
@@ -1378,6 +1382,10 @@ def register_live_routes(
     @app.post("/live/runner/start", dependencies=[Depends(require_auth)])
     async def start_runner_endpoint(payload: LiveRunnerControlRequest):
         """Start the persistent live runner for a broker (SPEC §7.5)."""
+        from src.paper_only import RUNNER_DISABLED_ERROR, live_trading_disabled
+
+        if live_trading_disabled():
+            raise HTTPException(status_code=403, detail=RUNNER_DISABLED_ERROR)
         from src.live.halt import halt_flag_set
         from src.trading.service import broker_supports_live_runner
 

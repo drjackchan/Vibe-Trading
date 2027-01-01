@@ -440,6 +440,8 @@ def commit_mandate(
 ) -> dict[str, Any]:
     """Write a mandate — the ONLY code path that activates live-trading authority.
 
+    This paper-desk fork refuses every commit so a mandate cannot authorize a live order.
+
     Re-validates that ``proposal_id`` is live and that the resolved profile
     still fits the ceiling snapshot the user saw, then writes
     ``<runtime_root>/live/<broker>/mandate.json`` (0600) plus an immutable
@@ -479,6 +481,10 @@ def commit_mandate(
             live, the ordinal is invalid, an adjustment widens a limit, or the
             resolved profile exceeds the ceilings.
     """
+    from src.paper_only import MANDATE_DISABLED_ERROR, live_trading_disabled
+
+    if live_trading_disabled():
+        raise CommitError(MANDATE_DISABLED_ERROR)
     if consent_ack is not True:
         raise CommitError("commit requires an explicit consent_ack=true")
 

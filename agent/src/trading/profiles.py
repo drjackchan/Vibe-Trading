@@ -114,6 +114,11 @@ def load_selected_profile_id() -> str:
 def save_selected_profile_id(profile_id: str) -> Path:
     """Persist the selected trading profile id."""
     profile = profile_by_id(profile_id)
+    from src.paper_only import refuse_profile_selection
+
+    blocked = refuse_profile_selection(profile)
+    if blocked:
+        raise ValueError(blocked)
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(

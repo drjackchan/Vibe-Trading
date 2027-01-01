@@ -25,6 +25,8 @@ export function devices(locale: DesktopLocale, m: DesktopMessages, handler: Retu
       });
       if (choice.response === 1) return chooseWorkspace(locale);
       if (choice.response !== 0 || current !== revision) return;
+      dialog.showErrorBox(m.phone, "Phone share is disabled on this paper-desk fork. The desk stays on localhost.");
+      return;
       if (!await ready()) return void dialog.showErrorBox(m.phone, m.backendNotStarted);
       const { share, privateAddress } = await import("./phone-share");
       const address = privateAddress();

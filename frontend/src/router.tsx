@@ -36,6 +36,7 @@ const Projects = lazy(() =>
 );
 const ResearchLab = lazy(() => import("@/pages/ResearchLab").then((m) => ({ default: m.ResearchLab })));
 const PaperTrading = lazy(() => import("@/pages/PaperTrading").then((m) => ({ default: m.PaperTrading })));
+const PaperDesk = lazy(() => import("@/pages/PaperDesk").then((m) => ({ default: m.PaperDesk })));
 const Portfolio = lazy(() =>
   import("@/pages/Portfolio").then((m) => ({ default: m.Portfolio })),
 );
@@ -91,6 +92,8 @@ export const router = createBrowserRouter([
       { path: "/projects/:projectId", element: wrap(Projects) },
       { path: "/research-lab", element: wrap(ResearchLab) },
       { path: "/paper-trading", element: wrap(PaperTrading) },
+      { path: "/paper-desk", element: wrap(PaperDesk) },
+      { path: "/paper-desk/:page", element: wrap(PaperDesk) },
       { path: "/portfolio", element: wrap(Portfolio) },
       { path: "/settings", element: wrap(Settings) },
       { path: "/history-storage", element: wrap(HistoryStorage) },

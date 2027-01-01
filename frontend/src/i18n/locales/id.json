@@ -851,7 +851,8 @@
       "paperTrading": "Uji transaksi harian dengan dana virtual. Tidak ada pesanan yang dikirim ke broker.",
       "projects": "Simpan hipotesis, strategi, faktor, dan catatan bersama run yang mendasarinya.",
       "news": "Lihat berita pasar mulai dari yang terbaru.",
-      "researchLab": "Periksa biaya, parameter terkunci di luar sampel, rumus faktor, dan bukti tersimpan."
+      "researchLab": "Periksa biaya, parameter terkunci di luar sampel, rumus faktor, dan bukti tersimpan.",
+      "paperDesk": "Watch three local paper accounts, bot panels, and public prices. No broker orders are sent."
     },
     "instructions": {
       "reports": "Minta asisten melakukan backtest strategi terlebih dahulu, lalu buka hasilnya di sini. Unduh PDF dan dokumen yang dibuat di chat dari percakapan asal.",
@@ -865,7 +866,8 @@
       "paperTrading": "Jika aktif, penyelesaian harian berjalan sekitar 30 menit setelah penutupan. AI hanya menganalisis masalah.",
       "projects": "Buat proyek, atau biarkan asisten riset membuatnya saat menyimpan riset. Buka proyek untuk menambah ide dan catatan, membandingkan revisi catatan, dan mengekspornya. Tautkan proyek ke obrolan dari bilah di atas percakapan.",
       "news": "Pilih judul untuk membaca ringkasan, lalu buka artikel asli di situs penerbit.",
-      "researchLab": "Periksa biaya, parameter terkunci di luar sampel, rumus faktor, dan bukti tersimpan."
+      "researchLab": "Periksa biaya, parameter terkunci di luar sampel, rumus faktor, dan bukti tersimpan.",
+      "paperDesk": "Open Overview, Trades, Ideas, or Risk. Use Pause to freeze the desk. Paper and real stay separately labeled."
     }
   },
   "layout": {
@@ -904,7 +906,8 @@
     "paperTrading": "Trading simulasi",
     "projects": "Proyek riset",
     "news": "Berita pasar",
-    "researchLab": "Laboratorium riset"
+    "researchLab": "Laboratorium riset",
+    "paperDesk": "Meja trading"
   },
   "projects": {
     "researchDraft": "{{question}}\nPeriksa sumber asli dan jawab singkat. Simpan temuan, sumber dan hal yang belum pasti sebagai catatan di proyek ini.",
@@ -5069,7 +5072,7 @@
     "paperPin": "Versi akun simulasi",
     "accountScope": "Jenis pemutaran",
     "volumeCap": "Batas partisipasi volume",
-    "oneTime": "Sekali",
+    "oneTime": "Riset satu kali",
     "inStages": "Bertahap",
     "payState": "Direncanakan",
     "tradeAction": "Tindakan transaksi",
@@ -5502,7 +5505,6 @@
     "fields": "Kolom",
     "researchQuestion": "Pertanyaan riset",
     "eitherWay": "Perubahan mutlak minimal",
-    "oneTime": "Riset satu kali",
     "localSource": "Riset dan posisi lokal",
     "watchSetup": "Pantau posisi sesuai aturan",
     "auditResults": "Pengaruh riwayat",
