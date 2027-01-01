@@ -179,9 +179,10 @@ async def _reject_untrusted_loopback_host(request: Request, call_next):
 # Security-headers middleware
 # ============================================================================
 
-# Deny powerful browser features the app never uses.
+# Deny browser features the desk does not use. Microphone stays same-origin:
+# Voice chart and dictation call getUserMedia on this site only.
 _PERMISSIONS_POLICY = (
-    "geolocation=(), camera=(), microphone=(), payment=(), usb=(), "
+    "geolocation=(), camera=(), microphone=(self), payment=(), usb=(), "
     "magnetometer=(), gyroscope=(), accelerometer=()"
 )
 
